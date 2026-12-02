@@ -12,7 +12,7 @@
             <h2 class="page-title">Producción del laboratorio</h2>
             <p class="page-subtitle">Registro, seguimiento y control de los trabajos dentales.</p>
         </div>
-        @if (auth()->user()->puedeGestionarOrdenes() && ! $orden->estaCerrada())
+        @if (auth()->user()->puedeGestionarOrdenes())
             <a href="{{ route('ordenes.create') }}" class="btn btn-primary">
                 <i class="bi bi-plus-circle me-1"></i> Nueva orden
             </a>
