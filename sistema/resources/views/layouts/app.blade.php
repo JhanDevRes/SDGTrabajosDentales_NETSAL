@@ -85,7 +85,7 @@
             </nav>
 
             <div class="sidebar-footer">
-                <a href="{{ url('../../index.html') }}">
+                <a href="{{ config('sitio.url_publico') }}">
                     <i class="bi bi-arrow-up-right-square me-1"></i> Ir al sitio web
                 </a>
             </div>

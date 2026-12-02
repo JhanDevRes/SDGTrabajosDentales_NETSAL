@@ -12,6 +12,9 @@
 
 return [
 
+    // URL del landing independiente del dominio donde se ejecuta Laravel.
+    'url_publico' => env('SITIO_PUBLICO_URL', 'https://sdgtrabajosdentalesnetsal.vercel.app'),
+
     // Bandeja que recibe el aviso de cada solicitud del formulario público.
     'correo_solicitudes' => env('CONTACTO_CORREO', 'contacto@netsaldental.pe'),
 
