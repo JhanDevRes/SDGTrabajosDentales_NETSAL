@@ -115,6 +115,11 @@ class User extends Authenticatable
         return $this->rol === 'odontologo';
     }
 
+    public function puedeGestionarOrdenes(): bool
+    {
+        return in_array($this->rol, ['administrador', 'recepcion'], true);
+    }
+
     /**
      * Precio del trabajo visible (lo que se cobra al cliente).
      *
@@ -162,9 +167,9 @@ class User extends Authenticatable
     {
         $permisos = [
             'administrador' => ['panel', 'clientes', 'ordenes', 'materiales', 'entregas', 'reportes', 'usuarios', 'solicitudes'],
-            'recepcion' => ['panel', 'clientes', 'ordenes', 'entregas', 'reportes', 'solicitudes'],
+            'recepcion' => ['clientes', 'ordenes', 'entregas', 'solicitudes'],
             'disenador' => ['panel', 'ordenes'],
-            'tecnico' => ['panel', 'ordenes', 'materiales', 'reportes'],
+            'tecnico' => ['panel', 'ordenes', 'materiales'],
             'odontologo' => ['panel', 'ordenes', 'mi-cuenta'],
         ];
 
@@ -179,8 +184,8 @@ class User extends Authenticatable
     public function estadosPermitidos(): array
     {
         return match ($this->rol) {
-            'administrador' => array_keys(OrdenTrabajo::ESTADOS),
-            'recepcion' => ['recibido', 'listo', 'entregado'],
+            'administrador' => array_values(array_diff(array_keys(OrdenTrabajo::ESTADOS), ['entregado'])),
+            'recepcion' => ['recibido', 'listo'],
             'disenador' => ['recibido', 'diseno', 'fresado'],
             'tecnico' => ['diseno', 'fresado', 'horno_acabado', 'control', 'listo'],
             default => [],

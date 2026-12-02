@@ -56,7 +56,7 @@ class EntregaController extends Controller
                 'fecha' => now()->toDateString(),
                 'orden_trabajo_id' => $request->integer('orden'),
             ]),
-            'ordenes' => $this->ordenesDisponibles($request->integer('orden')),
+            'ordenes' => $this->ordenesDisponibles(),
             'tipos' => Entrega::TIPOS,
         ]);
     }
@@ -77,16 +77,17 @@ class EntregaController extends Controller
 
     public function edit(Entrega $entrega): View
     {
+        $entrega->loadMissing('orden:id,codigo,cliente_id,paciente', 'orden.cliente:id,nombre');
+
         return view('entregas.edit', [
             'entrega' => $entrega,
-            'ordenes' => $this->ordenesDisponibles($entrega->orden_trabajo_id),
             'tipos' => Entrega::TIPOS,
         ]);
     }
 
     public function update(Request $request, Entrega $entrega): RedirectResponse
     {
-        $datos = $this->validar($request, $entrega->id);
+        $datos = $this->validar($request, $entrega);
         $datos['user_id'] = $request->user()->id;
         $datos['confirmado'] = $request->boolean('confirmado');
 
@@ -96,15 +97,6 @@ class EntregaController extends Controller
         return redirect()
             ->route('entregas.index')
             ->with('success', 'Entrega actualizada correctamente.');
-    }
-
-    public function destroy(Entrega $entrega): RedirectResponse
-    {
-        $entrega->delete();
-
-        return redirect()
-            ->route('entregas.index')
-            ->with('success', 'Registro de entrega anulado.');
     }
 
     public function confirmar(Request $request, Entrega $entrega): RedirectResponse
@@ -143,23 +135,17 @@ class EntregaController extends Controller
     }
 
     /**
-     * Órdenes que aún no tienen entrega y no están anuladas.
+     * Órdenes listas para entregar que aún no tienen entrega.
      * Se usan whereDoesntHave (subconsulta EXISTS) en lugar de cargar todas
      * las entregas y filtrar en memoria.
      */
-    private function ordenesDisponibles(?int $ordenActual = null)
+    private function ordenesDisponibles()
     {
         return OrdenTrabajo::query()
             ->select(['id', 'codigo', 'cliente_id', 'paciente', 'fecha_ingreso'])
             ->with('cliente:id,nombre')
-            ->where(function ($query) use ($ordenActual) {
-                $query->whereDoesntHave('entrega')
-                    ->orWhere('id', $ordenActual);
-            })
-            ->where(function ($query) use ($ordenActual) {
-                $query->where('estado', '!=', 'anulado')
-                    ->orWhere('id', $ordenActual);
-            })
+            ->where('estado', 'listo')
+            ->whereDoesntHave('entrega')
             ->orderByDesc('fecha_ingreso')
             ->get();
     }
@@ -167,13 +153,20 @@ class EntregaController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validar(Request $request, ?int $entregaId = null): array
+    private function validar(Request $request, ?Entrega $entrega = null): array
     {
         return $request->validate([
             'orden_trabajo_id' => [
                 'required',
-                'exists:ordenes_trabajo,id',
-                Rule::unique('entregas', 'orden_trabajo_id')->ignore($entregaId),
+                Rule::exists('ordenes_trabajo', 'id')
+                    ->where(function ($query) use ($entrega) {
+                        if ($entrega !== null) {
+                            $query->where('id', $entrega->orden_trabajo_id);
+                        } else {
+                            $query->where('estado', 'listo');
+                        }
+                    }),
+                Rule::unique('entregas', 'orden_trabajo_id')->ignore($entrega?->id),
             ],
             'tipo' => ['required', Rule::in(array_keys(Entrega::TIPOS))],
             'fecha' => ['required', 'date'],
@@ -182,6 +175,7 @@ class EntregaController extends Controller
             'observacion' => ['nullable', 'string', 'max:1000'],
         ], [
             'orden_trabajo_id.unique' => 'La orden seleccionada ya tiene una entrega registrada.',
+            'orden_trabajo_id.exists' => 'Solo puedes registrar entregas para órdenes listas.',
         ], [
             'orden_trabajo_id' => 'orden de trabajo',
             'tipo' => 'tipo de entrega',

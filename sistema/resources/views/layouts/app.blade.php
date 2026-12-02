@@ -26,9 +26,11 @@
             <nav class="nav flex-column">
                 <span class="nav-section">General</span>
 
-                <a class="nav-link {{ request()->routeIs('panel') ? 'active' : '' }}" href="{{ route('panel') }}">
-                    <i class="bi bi-grid-1x2"></i> Panel
-                </a>
+                @if (auth()->user()->puedeVerModulo('panel'))
+                    <a class="nav-link {{ request()->routeIs('panel') ? 'active' : '' }}" href="{{ route('panel') }}">
+                        <i class="bi bi-grid-1x2"></i> Panel
+                    </a>
+                @endif
 
                 @if (auth()->user()->puedeVerModulo('clientes'))
                     <a class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}" href="{{ route('clientes.index') }}">

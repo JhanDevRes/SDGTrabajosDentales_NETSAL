@@ -36,6 +36,7 @@ class DiagnosticoConsultas extends Command
         'materiales',
         'consumo_materiales',
         'entregas',
+        'solicitudes_contacto',
     ];
 
     public function handle(): int
@@ -187,8 +188,9 @@ class DiagnosticoConsultas extends Command
     private function compararN1(): void
     {
         $limite = max(1, (int) $this->option('limite'));
+        $cantidad = OrdenTrabajo::query()->limit($limite)->count();
 
-        $this->line("3. PROBLEMA N+1 vs EAGER LOADING (sobre {$limite} órdenes)");
+        $this->line("3. PROBLEMA N+1 vs EAGER LOADING (hasta {$limite}; {$cantidad} órdenes disponibles)");
 
         DB::flushQueryLog();
         DB::enableQueryLog();

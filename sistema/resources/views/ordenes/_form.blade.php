@@ -3,33 +3,38 @@
 --}}
 <div class="row g-3">
     <div class="col-md-6">
-        <label for="cliente_id" class="form-label">Cliente *</label>
-        <select class="form-select @error('cliente_id') is-invalid @enderror" id="cliente_id" name="cliente_id" required>
-            <option value="">Seleccione un cliente</option>
-            @foreach ($clientes as $cliente)
-                <option value="{{ $cliente->id }}" @selected((string) old('cliente_id', $orden->cliente_id) === (string) $cliente->id)>
-                    {{ $cliente->nombre }} ({{ $cliente->tipoNombre() }})
-                </option>
-            @endforeach
-        </select>
-        @error('cliente_id')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
+        @if ($orden->exists)
+            <div class="form-label">Cliente *</div>
+            <div class="form-control-plaintext">
+                {{ $orden->cliente->nombre }} ({{ $orden->cliente->tipoNombre() }})
+            </div>
+            <div class="form-text">El cliente de la orden no se puede cambiar después de registrarla.</div>
+        @else
+            <label for="cliente_id" class="form-label">Cliente *</label>
+            <select class="form-select @error('cliente_id') is-invalid @enderror" id="cliente_id" name="cliente_id" required>
+                <option value="">Seleccione un cliente</option>
+                @foreach ($clientes as $cliente)
+                    <option value="{{ $cliente->id }}" @selected((string) old('cliente_id', $orden->cliente_id) === (string) $cliente->id)>
+                        {{ $cliente->nombre }} ({{ $cliente->tipoNombre() }})
+                    </option>
+                @endforeach
+            </select>
+            @error('cliente_id')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        @endif
     </div>
 
     <div class="col-md-6">
-        <label for="user_id" class="form-label">Responsable</label>
-        <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id">
-            <option value="">Sin asignar</option>
-            @foreach ($responsables as $responsable)
-                <option value="{{ $responsable->id }}" @selected((string) old('user_id', $orden->user_id) === (string) $responsable->id)>
-                    {{ $responsable->name }} — {{ $responsable->rolNombre() }}
-                </option>
-            @endforeach
-        </select>
-        @error('user_id')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
+        <label class="form-label">Responsable</label>
+        <div class="form-control-plaintext">{{ $orden->responsable?->name ?? 'Sin asignar' }}</div>
+        <div class="form-text">
+            @if ($orden->exists)
+                El responsable inicial se conserva y no se puede cambiar al editar.
+            @else
+                Se asignará automáticamente a quien registra la orden.
+            @endif
+        </div>
     </div>
 
     <div class="col-md-6">

@@ -89,11 +89,14 @@ class ReporteController extends Controller
      */
     public function datos(Request $request): JsonResponse
     {
+        $incluirCostos = $request->user()->puedeVerCostos();
+        $ambito = $incluirCostos ? 'administracion' : 'operativo';
+
         $datos = CacheConsultas::recordar(
             CacheConsultas::GRUPO_PUBLICO,
-            'graficos-reporte',
+            'graficos-reporte:'.$ambito,
             CacheConsultas::TTL_PUBLICO,
-            fn (): array => $this->series($request->user()->puedeVerCostos()),
+            fn (): array => $this->series($incluirCostos),
         );
 
         return response()->json(['datos' => $datos], 200, [], JSON_UNESCAPED_UNICODE);

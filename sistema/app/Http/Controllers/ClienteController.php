@@ -6,6 +6,7 @@ use App\Models\Cliente;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -45,7 +46,7 @@ class ClienteController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $datos = $this->validar($request);
+        $datos = $this->validar($request, true);
         $datos['activo'] = true;
 
         Cliente::create($datos);
@@ -55,10 +56,9 @@ class ClienteController extends Controller
 
     public function edit(Cliente $cliente): View
     {
-        return view('clientes.edit', [
-            'cliente' => $cliente,
-            'usuariosPortal' => $this->usuariosPortal(),
-        ]);
+        $cliente->loadMissing('usuario:id,name,email');
+
+        return view('clientes.edit', compact('cliente'));
     }
 
     public function update(Request $request, Cliente $cliente): RedirectResponse
@@ -105,6 +105,7 @@ class ClienteController extends Controller
         return User::query()
             ->select(['id', 'name', 'email'])
             ->delPortal()
+            ->activos()
             ->orderBy('name')
             ->get();
     }
@@ -112,22 +113,33 @@ class ClienteController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validar(Request $request): array
+    private function validar(Request $request, bool $incluirUsuarioPortal = false): array
     {
-        return $request->validate([
+        $reglas = [
             'tipo' => ['required', 'in:odontologo,clinica'],
             'nombre' => ['required', 'string', 'max:150'],
             'telefono' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:150'],
             'direccion' => ['nullable', 'string', 'max:200'],
-            'user_id' => ['nullable', 'exists:users,id'],
-        ], [], [
+        ];
+
+        $nombres = [
             'tipo' => 'tipo de cliente',
             'nombre' => 'nombre',
             'telefono' => 'teléfono',
             'email' => 'correo',
             'direccion' => 'dirección',
-            'user_id' => 'usuario del portal',
-        ]);
+        ];
+
+        if ($incluirUsuarioPortal) {
+            $reglas['user_id'] = [
+                'nullable',
+                Rule::exists('users', 'id')
+                    ->where(fn ($query) => $query->where('rol', 'odontologo')->where('activo', true)),
+            ];
+            $nombres['user_id'] = 'usuario del portal';
+        }
+
+        return $request->validate($reglas, [], $nombres);
     }
 }

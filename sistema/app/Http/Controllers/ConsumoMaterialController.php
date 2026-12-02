@@ -64,6 +64,10 @@ class ConsumoMaterialController extends Controller
             abort(404);
         }
 
+        if ($orden->estaCerrada()) {
+            return back()->with('error', 'No se puede modificar el consumo de una orden cerrada.');
+        }
+
         DB::transaction(function () use ($consumo) {
             $consumo->material->increment('stock', $consumo->cantidad);
             $consumo->delete();

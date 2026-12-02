@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\CacheConsultas;
 use App\Support\Indicadores;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -30,9 +31,14 @@ use Illuminate\View\View;
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): View|RedirectResponse
     {
         $user = $request->user();
+
+        if (! $user->puedeVerModulo('panel')) {
+            return redirect()->route('ordenes.index');
+        }
+
         $esPortal = $user->esOdontologo();
 
         $stats = $this->cifras($user);
@@ -62,6 +68,8 @@ class DashboardController extends Controller
     /** Indicadores en JSON para la actualización automática del panel. */
     public function indicadores(Request $request): JsonResponse
     {
+        abort_unless($request->user()->puedeVerModulo('panel'), 403);
+
         $cifras = $this->cifras($request->user());
 
         return response()->json(

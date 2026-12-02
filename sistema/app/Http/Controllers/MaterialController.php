@@ -21,9 +21,14 @@ class MaterialController extends Controller
     public function index(Request $request): View
     {
         $busqueda = trim((string) $request->input('q'));
+        $columnas = self::COLUMNAS;
+
+        if (! $request->user()->puedeVerCostos()) {
+            $columnas = array_values(array_diff($columnas, ['costo']));
+        }
 
         $materiales = Material::query()
-            ->select(self::COLUMNAS)
+            ->select($columnas)
             ->when($busqueda !== '', fn ($query) => $query->buscar($busqueda))
             ->when($request->boolean('stock_bajo'), fn ($query) => $query->stockBajo())
             ->when(! $request->boolean('inactivos'), fn ($query) => $query->activos())

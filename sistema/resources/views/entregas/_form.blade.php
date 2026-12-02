@@ -3,20 +3,34 @@
 --}}
 <div class="row g-3">
     <div class="col-md-8">
-        <label for="orden_trabajo_id" class="form-label">Orden de trabajo *</label>
-        <select class="form-select @error('orden_trabajo_id') is-invalid @enderror" id="orden_trabajo_id"
-                name="orden_trabajo_id" required>
-            <option value="">Seleccione una orden</option>
-            @foreach ($ordenes as $orden)
-                <option value="{{ $orden->id }}" @selected((string) old('orden_trabajo_id', $entrega->orden_trabajo_id) === (string) $orden->id)>
-                    {{ $orden->codigo }} · {{ $orden->cliente->nombre }} · {{ $orden->paciente ?? 'Sin paciente' }}
-                </option>
-            @endforeach
-        </select>
-        <div class="form-text">Solo se muestran órdenes que aún no tienen entrega registrada.</div>
-        @error('orden_trabajo_id')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
+        @if ($entrega->exists)
+            <div class="form-label">Orden de trabajo *</div>
+            <div class="form-control-plaintext">
+                {{ $entrega->orden->codigo }} · {{ $entrega->orden->cliente->nombre }} · {{ $entrega->orden->paciente ?? 'Sin paciente' }}
+            </div>
+            <input type="hidden" name="orden_trabajo_id" value="{{ $entrega->orden_trabajo_id }}">
+            <div class="form-text">La orden asociada no se puede cambiar al editar la entrega.</div>
+            @error('orden_trabajo_id')
+                <div class="text-danger small">{{ $message }}</div>
+            @enderror
+        @else
+            <label for="orden_trabajo_id" class="form-label">Orden de trabajo *</label>
+            <select class="form-select @error('orden_trabajo_id') is-invalid @enderror" id="orden_trabajo_id"
+                    name="orden_trabajo_id" required>
+                <option value="">Seleccione una orden</option>
+                @foreach ($ordenes as $orden)
+                    <option value="{{ $orden->id }}" @selected((string) old('orden_trabajo_id', $entrega->orden_trabajo_id) === (string) $orden->id)>
+                        {{ $orden->codigo }} · {{ $orden->cliente->nombre }} · {{ $orden->paciente ?? 'Sin paciente' }}
+                    </option>
+                @endforeach
+            </select>
+            <div class="form-text">
+                Solo se muestran órdenes listas que aún no tienen entrega registrada.
+            </div>
+            @error('orden_trabajo_id')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        @endif
     </div>
 
     <div class="col-md-4">

@@ -129,6 +129,27 @@
   margin-top: var(--space-sm);
 }
 
+.contact-form-actions {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.contact-form-actions .btn {
+  width: 100%;
+}
+
+.btn-whatsapp {
+  background: #25D366;
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(37, 211, 102, 0.2);
+}
+
+.btn-whatsapp:hover {
+  background: #1eae55;
+  color: #fff;
+  transform: translateY(-3px);
+}
+
 .form-success {
   display: none;
   align-items: center;

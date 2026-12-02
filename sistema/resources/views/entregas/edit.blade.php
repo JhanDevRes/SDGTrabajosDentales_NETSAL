@@ -21,7 +21,7 @@
             <form method="POST" action="{{ route('entregas.update', $entrega) }}">
                 @csrf
                 @method('PUT')
-                @include('entregas._form', ['entrega' => $entrega, 'ordenes' => $ordenes, 'tipos' => $tipos])
+                @include('entregas._form', ['entrega' => $entrega, 'tipos' => $tipos])
 
                 <div class="alert alert-light border small mt-4 mb-3">
                     Al confirmar la entrega, la orden de trabajo pasa automáticamente al estado <strong>Entregado</strong>.

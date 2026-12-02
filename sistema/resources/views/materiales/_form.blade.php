@@ -43,6 +43,7 @@
         <label for="stock" class="form-label">Stock actual *</label>
         <input type="number" step="0.01" min="0" class="form-control @error('stock') is-invalid @enderror"
                id="stock" name="stock" value="{{ old('stock', $material->stock ?? 0) }}" required>
+        <div class="form-text">Admite hasta 2 decimales (p. ej., 0.25 kg). Para piezas o cajas, registra cantidades enteras.</div>
         @error('stock')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
@@ -52,7 +53,7 @@
         <label for="stock_minimo" class="form-label">Stock mínimo *</label>
         <input type="number" step="0.01" min="0" class="form-control @error('stock_minimo') is-invalid @enderror"
                id="stock_minimo" name="stock_minimo" value="{{ old('stock_minimo', $material->stock_minimo ?? 0) }}" required>
-        <div class="form-text">Se alertará cuando el stock llegue a este valor o menos.</div>
+        <div class="form-text">Usa la misma unidad; se alertará cuando el stock llegue a este valor o menos.</div>
         @error('stock_minimo')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror

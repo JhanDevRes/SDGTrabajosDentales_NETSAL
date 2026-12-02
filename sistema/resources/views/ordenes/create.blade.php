@@ -19,7 +19,7 @@
         <div class="card-body">
             <form method="POST" action="{{ route('ordenes.store') }}">
                 @csrf
-                @include('ordenes._form', ['orden' => $orden, 'clientes' => $clientes, 'responsables' => $responsables])
+                @include('ordenes._form', ['orden' => $orden, 'clientes' => $clientes])
 
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-primary">

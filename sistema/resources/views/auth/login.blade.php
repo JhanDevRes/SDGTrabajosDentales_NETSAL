@@ -88,7 +88,7 @@
                                 ['rol' => 'Administrador', 'correo' => 'admin@netsal.test', 'alcance' => 'Todos los módulos, costos y usuarios'],
                                 ['rol' => 'Recepción', 'correo' => 'recepcion@netsal.test', 'alcance' => 'Clientes, órdenes, entregas y solicitudes'],
                                 ['rol' => 'Técnico de diseño', 'correo' => 'diseno@netsal.test', 'alcance' => 'Órdenes y estados de diseño'],
-                                ['rol' => 'Técnico de fresado', 'correo' => 'tecnico@netsal.test', 'alcance' => 'Órdenes, materiales y reportes'],
+                                ['rol' => 'Técnico de fresado', 'correo' => 'tecnico@netsal.test', 'alcance' => 'Órdenes y materiales'],
                                 ['rol' => 'Odontólogo', 'correo' => 'odontologo@netsal.test', 'alcance' => 'Solo sus trabajos y su cuenta'],
                             ] as $cuenta)
                                 <button type="button" class="demo-account" data-email="{{ $cuenta['correo'] }}" data-password="password">

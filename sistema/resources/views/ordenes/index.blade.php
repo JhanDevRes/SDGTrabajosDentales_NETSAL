@@ -12,11 +12,11 @@
             <h2 class="page-title">Producción del laboratorio</h2>
             <p class="page-subtitle">Registro, seguimiento y control de los trabajos dentales.</p>
         </div>
-        @unless (auth()->user()->esOdontologo())
+        @if (auth()->user()->puedeGestionarOrdenes() && ! $orden->estaCerrada())
             <a href="{{ route('ordenes.create') }}" class="btn btn-primary">
                 <i class="bi bi-plus-circle me-1"></i> Nueva orden
             </a>
-        @endunless
+        @endif
     </div>
 
     <div class="card mb-3">
@@ -113,11 +113,11 @@
                                 <a href="{{ route('ordenes.show', $orden) }}" class="btn btn-sm btn-outline-secondary" title="Ver detalle">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                @unless (auth()->user()->esOdontologo())
+                                @if (auth()->user()->puedeGestionarOrdenes())
                                     <a href="{{ route('ordenes.edit', $orden) }}" class="btn btn-sm btn-outline-primary" title="Editar">
                                         <i class="bi bi-pencil"></i>
                                     </a>
-                                @endunless
+                                @endif
                             </td>
                         </tr>
                     @empty

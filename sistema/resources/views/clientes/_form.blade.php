@@ -40,21 +40,35 @@
         @enderror
     </div>
 
-    <div class="col-md-4">
-        <label for="user_id" class="form-label">Usuario del portal (opcional)</label>
-        <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id">
-            <option value="">Sin usuario vinculado</option>
-            @foreach ($usuariosPortal as $usuario)
-                <option value="{{ $usuario->id }}" @selected((string) old('user_id', $cliente->user_id) === (string) $usuario->id)>
-                    {{ $usuario->name }} — {{ $usuario->email }}
-                </option>
-            @endforeach
-        </select>
-        <div class="form-text">Permite que el odontólogo consulte solo los trabajos de este cliente.</div>
-        @error('user_id')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-    </div>
+    @if ($cliente->exists)
+        <div class="col-md-4">
+            <label class="form-label">Cuenta del portal</label>
+            <div class="form-control-plaintext">
+                @if ($cliente->usuario)
+                    {{ $cliente->usuario->name }} — {{ $cliente->usuario->email }}
+                @else
+                    Sin usuario vinculado
+                @endif
+            </div>
+            <div class="form-text">Esta vinculación es de solo lectura y no se cambia al editar el cliente.</div>
+        </div>
+    @else
+        <div class="col-md-4">
+            <label for="user_id" class="form-label">Usuario del portal (opcional)</label>
+            <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id">
+                <option value="">Sin usuario vinculado</option>
+                @foreach ($usuariosPortal as $usuario)
+                    <option value="{{ $usuario->id }}" @selected((string) old('user_id', $cliente->user_id) === (string) $usuario->id)>
+                        {{ $usuario->name }} — {{ $usuario->email }}
+                    </option>
+                @endforeach
+            </select>
+            <div class="form-text">Permite que el odontólogo consulte solo los trabajos de este cliente.</div>
+            @error('user_id')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+    @endif
 
     <div class="col-12">
         <label for="direccion" class="form-label">Dirección</label>

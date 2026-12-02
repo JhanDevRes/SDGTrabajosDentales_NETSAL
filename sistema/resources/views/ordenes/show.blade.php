@@ -39,15 +39,13 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    @unless ($esOdontologo)
-                        @if (! $orden->estaCerrada())
-                            <a href="{{ route('ordenes.edit', $orden) }}" class="btn btn-outline-primary">
-                                <i class="bi bi-pencil me-1"></i> Editar
-                            </a>
-                        @endif
-                    @endunless
+                    @if (auth()->user()->puedeGestionarOrdenes() && ! $orden->estaCerrada())
+                        <a href="{{ route('ordenes.edit', $orden) }}" class="btn btn-outline-primary">
+                            <i class="bi bi-pencil me-1"></i> Editar
+                        </a>
+                    @endif
 
-                    @if (auth()->user()->puedeVerModulo('entregas') && ! $orden->entrega && $orden->estado !== 'anulado')
+                    @if (auth()->user()->puedeVerModulo('entregas') && ! $orden->entrega && $orden->estado === 'listo')
                         <a href="{{ route('entregas.create', ['orden' => $orden->id]) }}" class="btn btn-outline-success">
                             <i class="bi bi-truck me-1"></i> Registrar entrega
                         </a>
@@ -120,7 +118,7 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <span><i class="bi bi-activity me-1"></i> Seguimiento de producción</span>
                     @unless ($esOdontologo)
-                        @if ($orden->estado !== 'anulado' && $opcionesEstado->isNotEmpty())
+                        @if (! $orden->estaCerrada() && $opcionesEstado->isNotEmpty())
                             <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse"
                                     data-bs-target="#formEstado" aria-expanded="false" aria-controls="formEstado">
                                 <i class="bi bi-arrow-repeat me-1"></i> Actualizar estado
@@ -130,7 +128,7 @@
                 </div>
 
                 @unless ($esOdontologo)
-                    @if ($orden->estado !== 'anulado' && $opcionesEstado->isNotEmpty())
+                    @if (! $orden->estaCerrada() && $opcionesEstado->isNotEmpty())
                         <div class="collapse" id="formEstado">
                             <div class="card-body border-bottom bg-light">
                                 <form method="POST" action="{{ route('ordenes.estado', $orden) }}" class="row g-2 align-items-end">
@@ -215,7 +213,7 @@
                                             <td class="text-end money">S/ {{ number_format($consumo->subtotal(), 2) }}</td>
                                         @endif
                                         <td class="text-end">
-                                            @unless ($orden->estaCerrada())
+                                            @if (auth()->user()->puedeVerModulo('materiales') && ! $orden->estaCerrada())
                                                 <form method="POST"
                                                       action="{{ route('consumos.destroy', ['orden' => $orden, 'consumo' => $consumo]) }}"
                                                       onsubmit="return confirm('¿Eliminar este consumo y devolver el stock?');">
@@ -225,7 +223,7 @@
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 </form>
-                                            @endunless
+                                            @endif
                                         </td>
                                     </tr>
                                 @empty

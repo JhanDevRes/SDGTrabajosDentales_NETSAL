@@ -21,7 +21,7 @@
             <form method="POST" action="{{ route('ordenes.update', $orden) }}">
                 @csrf
                 @method('PUT')
-                @include('ordenes._form', ['orden' => $orden, 'clientes' => $clientes, 'responsables' => $responsables])
+                @include('ordenes._form', ['orden' => $orden])
 
                 <div class="alert alert-light border small mt-4 mb-3">
                     El estado de producción se actualiza desde el detalle de la orden para conservar el historial de seguimiento.

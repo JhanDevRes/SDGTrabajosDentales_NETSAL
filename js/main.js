@@ -461,6 +461,8 @@
     var boton = form.querySelector('button[type="submit"]');
     var contenidoBoton = boton ? boton.innerHTML : "";
     var exito = document.getElementById("form-success");
+    var textoExito = exito ? exito.querySelector("span") : null;
+    var mensajeExitoOriginal = textoExito ? textoExito.textContent : "";
     var error = document.getElementById("form-error");
     var marcaTiempo = document.getElementById("contact-t");
 
@@ -526,6 +528,15 @@
         _t: Number((marcaTiempo && marcaTiempo.value) || Date.now())
       };
 
+      if (evento.submitter && evento.submitter.value === "whatsapp") {
+        if (textoExito) {
+          textoExito.textContent = "WhatsApp se abrió con el mensaje preparado. Revísalo y confirma el envío desde esa aplicación.";
+        }
+        if (exito) exito.classList.add("is-visible");
+        abrirWhatsApp(datos);
+        return;
+      }
+
       var api = window.NetsalApi;
       if (!api) {
         abrirWhatsApp(datos);
@@ -540,6 +551,7 @@
       api
         .enviarSolicitud(datos)
         .then(function () {
+          if (textoExito) textoExito.textContent = mensajeExitoOriginal;
           if (exito) {
             exito.classList.add("is-visible");
             window.setTimeout(function () {

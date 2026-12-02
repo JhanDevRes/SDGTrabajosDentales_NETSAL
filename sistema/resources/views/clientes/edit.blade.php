@@ -20,7 +20,7 @@
             <form method="POST" action="{{ route('clientes.update', $cliente) }}">
                 @csrf
                 @method('PUT')
-                @include('clientes._form', ['cliente' => $cliente, 'usuariosPortal' => $usuariosPortal])
+                @include('clientes._form', ['cliente' => $cliente])
 
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-primary">

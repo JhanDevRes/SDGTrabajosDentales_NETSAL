@@ -100,14 +100,6 @@
                                 <a href="{{ route('entregas.edit', $entrega) }}" class="btn btn-sm btn-outline-primary" title="Editar">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <form method="POST" action="{{ route('entregas.destroy', $entrega) }}" class="d-inline"
-                                      onsubmit="return confirm('¿Anular este registro de entrega?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Anular">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
                             </td>
                         </tr>
                     @empty

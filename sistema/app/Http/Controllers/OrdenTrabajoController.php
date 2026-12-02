@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Cliente;
 use App\Models\Material;
 use App\Models\OrdenTrabajo;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +20,8 @@ use Illuminate\View\View;
  *  2. Se eliminó el ORDER BY con CASE WHEN, que impedía usar índices y
  *     obligaba a ordenar toda la tabla en memoria.
  *  3. Los filtros usan los scopes del modelo (pendientes, atrasadas, buscar).
- *  4. El selector de clientes y responsables trae solo id y nombre.
+ *  4. El selector de clientes trae solo las columnas necesarias; el responsable
+ *     se asigna automáticamente al usuario que registra la orden.
  */
 class OrdenTrabajoController extends Controller
 {
@@ -74,25 +74,21 @@ class OrdenTrabajoController extends Controller
             ->orderBy('nombre')
             ->get();
 
-        $responsables = $this->responsables();
-
         $orden = new OrdenTrabajo([
             'fecha_ingreso' => now()->toDateString(),
             'estado' => 'recibido',
             'user_id' => $request->user()->id,
         ]);
+        $orden->setRelation('responsable', $request->user());
 
-        return view('ordenes.create', compact('clientes', 'responsables', 'orden'));
+        return view('ordenes.create', compact('clientes', 'orden'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $datos = $this->validar($request);
         $datos['estado'] = 'recibido';
-
-        if (empty($datos['user_id'])) {
-            $datos['user_id'] = $request->user()->id;
-        }
+        $datos['user_id'] = $request->user()->id;
 
         // La orden y su primer seguimiento se guardan en una sola transacción.
         $orden = DB::transaction(function () use ($datos, $request) {
@@ -134,7 +130,9 @@ class OrdenTrabajoController extends Controller
 
         $materiales = $request->user()->puedeVerModulo('materiales')
             ? Material::query()
-                ->select(['id', 'nombre', 'unidad', 'stock', 'costo'])
+                ->select($request->user()->puedeVerCostos()
+                    ? ['id', 'nombre', 'unidad', 'stock', 'costo']
+                    : ['id', 'nombre', 'unidad', 'stock'])
                 ->activos()
                 ->orderBy('nombre')
                 ->get()
@@ -146,22 +144,18 @@ class OrdenTrabajoController extends Controller
     public function edit(Request $request, OrdenTrabajo $orden): View
     {
         $this->autorizarLectura($request, $orden);
+        abort_if($orden->estaCerrada(), 403, 'La orden está cerrada y no puede editarse.');
 
-        // El cliente actual se incluye aunque esté inactivo para no perder la referencia.
-        $clientes = Cliente::query()
-            ->select(['id', 'nombre', 'tipo'])
-            ->where(fn ($query) => $query->where('activo', true)->orWhere('id', $orden->cliente_id))
-            ->orderBy('nombre')
-            ->get();
+        $orden->loadMissing(['cliente:id,nombre,tipo', 'responsable:id,name']);
 
-        $responsables = $this->responsables();
-
-        return view('ordenes.edit', compact('orden', 'clientes', 'responsables'));
+        return view('ordenes.edit', compact('orden'));
     }
 
     public function update(Request $request, OrdenTrabajo $orden): RedirectResponse
     {
-        $orden->update($this->validar($request));
+        abort_if($orden->estaCerrada(), 403, 'La orden está cerrada y no puede editarse.');
+
+        $orden->update($this->validar($request, $orden));
 
         return redirect()
             ->route('ordenes.show', $orden)
@@ -201,15 +195,19 @@ class OrdenTrabajoController extends Controller
             'observacion' => ['nullable', 'string', 'max:500'],
         ]);
 
+        if ($datos['estado'] === 'entregado') {
+            return back()->with('error', 'Registre y confirme la entrega desde el módulo Entregas.');
+        }
+
+        if ($orden->estaCerrada()) {
+            return back()->with('error', 'La orden está cerrada y no admite cambios de estado.');
+        }
+
         $user = $request->user();
 
         // Autorización a nivel de dominio: cada rol avanza solo los estados que le corresponden.
         if (! in_array($datos['estado'], $user->estadosPermitidos(), true)) {
             abort(403, 'Su rol no puede registrar ese estado de producción.');
-        }
-
-        if ($orden->estado === 'anulado') {
-            return back()->with('error', 'La orden está anulada y no admite cambios de estado.');
         }
 
         $orden->update(['estado' => $datos['estado']]);
@@ -241,32 +239,28 @@ class OrdenTrabajoController extends Controller
         }
     }
 
-    /** Personal que puede figurar como responsable (solo las columnas usadas). */
-    private function responsables()
-    {
-        return User::query()
-            ->select(['id', 'name', 'rol'])
-            ->responsables()
-            ->orderBy('name')
-            ->get();
-    }
-
     /**
      * Reglas de validación compartidas por store y update.
      *
      * @return array<string, mixed>
      */
-    private function validar(Request $request): array
+    private function validar(Request $request, ?OrdenTrabajo $orden = null): array
     {
         $reglas = [
-            'cliente_id' => ['required', 'exists:clientes,id'],
-            'user_id' => ['nullable', 'exists:users,id'],
+            'cliente_id' => [
+                'required',
+                Rule::exists('clientes', 'id')->where('activo', true),
+            ],
             'paciente' => ['nullable', 'string', 'max:120'],
             'tipo_trabajo' => ['required', 'string', 'max:100'],
             'fecha_ingreso' => ['required', 'date'],
             'fecha_entrega' => ['nullable', 'date', 'after_or_equal:fecha_ingreso'],
             'notas' => ['nullable', 'string', 'max:2000'],
         ];
+
+        if ($orden !== null) {
+            unset($reglas['cliente_id']);
+        }
 
         // El precio lo definen administración y recepción. Diseño y fresado
         // registran el trabajo sin tocar el importe (ver User::puedeVerPrecios()).
@@ -276,7 +270,6 @@ class OrdenTrabajoController extends Controller
 
         $datos = $request->validate($reglas, [], [
             'cliente_id' => 'cliente',
-            'user_id' => 'responsable',
             'paciente' => 'paciente',
             'tipo_trabajo' => 'tipo de trabajo',
             'fecha_ingreso' => 'fecha de ingreso',

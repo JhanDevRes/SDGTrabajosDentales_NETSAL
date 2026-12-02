@@ -1,5 +1,5 @@
 {{--
-    Registro de una nueva entrega para una orden sin entrega previa.
+    Registro de una nueva entrega para una orden lista y sin entrega previa.
 --}}
 @extends('layouts.app')
 
