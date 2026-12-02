@@ -137,6 +137,11 @@
       if (error) error.classList.remove("is-visible");
     }
 
+    var enlacePortal = document.getElementById("consulta-portal-link");
+    if (enlacePortal && typeof site !== "undefined" && site.api && site.api.acceso) {
+      enlacePortal.href = site.api.acceso;
+    }
+
     /* Diagnóstico inmediato: los dos motivos habituales de que "no cargue"
        son abrir la página sin servidor o que el navegador tenga una copia
        vieja de los scripts. Se avisa antes de que el usuario escriba nada. */
@@ -145,7 +150,6 @@
         "Esta página se abrió como archivo. Ábrala desde el servidor local (http://localhost/Netsal/) para consultar el sistema."
       );
 
-      var enlacePortal = document.getElementById("consulta-portal-link");
       if (enlacePortal) {
         enlacePortal.href = "http://localhost/Netsal/sistema/public/login";
       }

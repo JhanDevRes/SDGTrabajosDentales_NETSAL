@@ -3,6 +3,10 @@
    TODA la información oficial de NETSAL - Laboratorio Dental Digital.
    ============================================================ */
 
+const landingEnVercel =
+  window.location.hostname === "sdg-trabajos-dentales-netsal.vercel.app";
+const apiRailway = "https://sdgtrabajosdentalesnetsal-production.up.railway.app";
+
 const site = {
   clinic: "NETSAL - Laboratorio Dental Digital",
   groupTitle: "NETSAL LABORATORIO DENTAL",
@@ -109,11 +113,14 @@ const site = {
 
   /* ===== API pública del sistema Laravel ===== */
   api: {
-    /* Ruta relativa: el sitio y el sistema viven en el mismo servidor. */
-    base: "sistema/public/api/publico",
+    /* En Vercel se usa Railway; localmente se conserva la ruta de XAMPP. */
+    base: landingEnVercel
+      ? apiRailway + "/api/publico"
+      : "sistema/public/api/publico",
     timeout: 8000,
-    /* Página de acceso al panel, usada por la sección de consulta. */
-    acceso: "sistema/public/login"
+    acceso: landingEnVercel
+      ? apiRailway + "/login"
+      : "sistema/public/login"
   },
 
   /* ===== Consulta pública de casos ===== */

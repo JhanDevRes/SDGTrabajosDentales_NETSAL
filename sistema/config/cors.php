@@ -5,16 +5,13 @@
 | Intercambio de recursos de origen cruzado (CORS)
 |--------------------------------------------------------------------------
 |
-| El sitio web público es un HTML estático servido por Apache desde
-| http://localhost/Netsal/ y el sistema Laravel se sirve desde
-| http://localhost/Netsal/sistema/public/. Son orígenes distintos, así que el
-| navegador aplica la política de mismo origen y bloquea las llamadas a la API
-| si el servidor no las autoriza explícitamente.
+| El landing estático y la API Laravel pueden estar en orígenes distintos,
+| por ejemplo Vercel y Railway. En producción, CORS_ALLOWED_ORIGINS debe
+| contener el origen HTTPS exacto del landing.
 |
 | Solo se habilitan las rutas api/*, los métodos que realmente se usan y los
-| orígenes del laboratorio. No se permite el envío de cookies
-| (supports_credentials = false): la API pública es anónima y así se evita que
-| un sitio externo pueda aprovechar una sesión abierta.
+| orígenes configurados. Sin la variable, solo se permiten orígenes locales.
+| No se permite el envío de cookies (supports_credentials = false).
 |
 */
 
