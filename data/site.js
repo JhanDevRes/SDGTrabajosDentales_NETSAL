@@ -4,7 +4,7 @@
    ============================================================ */
 
 const landingEnVercel =
-  window.location.hostname === "sdg-trabajos-dentales-netsal.vercel.app";
+  window.location.hostname === "sdgtrabajosdentalesnetsal.vercel.app";
 const apiRailway = "https://sdgtrabajosdentalesnetsal-production.up.railway.app";
 
 const site = {
